@@ -1,0 +1,25 @@
+# Compila la app de Mac (.dmg) en un Mac virtual de GitHub: Actions > "EP para Mac" > Run workflow.
+# La dirección del servicio va como secreto del repositorio EP_SERVER_URL (Settings > Secrets and variables > Actions); no se guarda en archivos.
+name: EP para Mac
+on: workflow_dispatch
+jobs:
+  dmg:
+    strategy:
+      matrix:
+        os: [macos-14, macos-15-intel]   # Apple Silicon (M1/M2/M3...) e Intel
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: escritorio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Compilar .dmg
+        env:
+          EP_SERVER_URL: ${{ secrets.EP_SERVER_URL }}
+        run: ./gradlew :desktopApp:packageDmg -PnovaServerUrl="$EP_SERVER_URL" --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EP-Mac-${{ matrix.os }}
+          path: escritorio/desktopApp/build/compose/binaries/main/dmg/*.dmg
