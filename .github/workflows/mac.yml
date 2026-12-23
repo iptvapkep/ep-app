@@ -1,7 +1,10 @@
 # Compila la app de Mac (.dmg) en un Mac virtual de GitHub: Actions > "EP para Mac" > Run workflow.
 # La dirección del servicio va como secreto del repositorio EP_SERVER_URL (Settings > Secrets and variables > Actions); no se guarda en archivos.
 name: EP para Mac
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: [escritorio-mac]
 jobs:
   dmg:
     strategy:
